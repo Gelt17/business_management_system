@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Встречи - Business Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Мои встречи</h1>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Название</th>
+                <th>Время начала</th>
+                <th>Время окончания</th>
+                <th>Команда</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for meeting in meetings %}
+            <tr>
+                <td>{{ meeting.title }}</td>
+                <td>{{ meeting.start_time.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>{{ meeting.end_time.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>Команда #{{ meeting.team_id }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">Нет встреч</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

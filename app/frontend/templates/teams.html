@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Команды - Business Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Мои команды</h1>
+</div>
+
+<div class="row">
+    {% for team in teams %}
+    <div class="col-md-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ team.name }}</h5>
+                <p class="card-text">
+                    {% if team.description %}
+                        {{ team.description }}
+                    {% else %}
+                        <span class="text-muted">Описание отсутствует</span>
+                    {% endif %}
+                </p>
+                <small class="text-muted">Создана: {{ team.created_at.strftime('%d.%m.%Y') }}</small>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            Вы не состоите ни в одной команде
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Вход - Business Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">Вход в систему</h4>
+            </div>
+            <div class="card-body">
+                {% if error %}
+                <div class="alert alert-danger">{{ error }}</div>
+                {% endif %}
+                
+                <form method="post" action="/login">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="username" name="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Пароль</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Войти</button>
+                </form>
+                
+                <div class="mt-3 text-center">
+                    <p class="text-muted">Или используйте API для доступа</p>
+                    <a href="/docs" class="btn btn-outline-secondary">API Документация</a>
+                </div>
+                
+                <div class="mt-3">
+                    <p class="text-muted small">
+                        <strong>Тестовые данные:</strong><br>
+                        Email: test@example.com<br>
+                        Пароль: Testpass123
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

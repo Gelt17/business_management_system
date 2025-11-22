@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Календарь - Business Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Календарь</h1>
+</div>
+
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i>
+    Для просмотра календаря используйте API эндпоинты или перейдите в админ-панель
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Доступные API эндпоинты</h5>
+    </div>
+    <div class="card-body">
+        <ul class="list-group">
+            <li class="list-group-item">
+                <strong>GET /calendar/</strong> - Получить события за период
+            </li>
+            <li class="list-group-item">
+                <strong>GET /calendar/daily</strong> - Ежедневное расписание
+            </li>
+            <li class="list-group-item">
+                <strong>GET /calendar/monthly</strong> - Месячный календарь
+            </li>
+            <li class="list-group-item">
+                <strong>GET /calendar/upcoming</strong> - Предстоящие события
+            </li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

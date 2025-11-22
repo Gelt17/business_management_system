@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Дашборд - Business Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Дашборд</h1>
+</div>
+
+<!-- ДОБАВИМ ПРОСТУЮ ПРОВЕРКУ -->
+<div class="alert alert-info">
+    <h4>✅ Фронтенд работает!</h4>
+    <p>Пользователь: {{ current_user.email }}</p>
+    <p>Роль: {{ current_user.role.value }}</p>
+</div>
+
+<div class="row">
+    <!-- Статистика -->
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div>
+                        <h4>{{ stats.task_count }}</h4>
+                        <p class="mb-0">Задач</p>
+                    </div>
+                    <div class="ms-auto">
+                        <i class="fas fa-tasks fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div>
+                        <h4>{{ stats.team_count }}</h4>
+                        <p class="mb-0">Команд</p>
+                    </div>
+                    <div class="ms-auto">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div>
+                        <h4>{{ stats.meeting_count }}</h4>
+                        <p class="mb-0">Встреч</p>
+                    </div>
+                    <div class="ms-auto">
+                        <i class="fas fa-calendar fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex">
+                    <div>
+                        <h4>{{ stats.evaluation_avg }}</h4>
+                        <p class="mb-0">Средняя оценка</p>
+                    </div>
+                    <div class="ms-auto">
+                        <i class="fas fa-star fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Остальной код без изменений -->
+{% endblock %}
