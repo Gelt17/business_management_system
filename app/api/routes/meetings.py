@@ -185,7 +185,7 @@ def check_team_availability(
     }
     
 @router.get("/user/{user_id}/busy-slots")
-def get_user_busy_slots(
+async def get_user_busy_slots(
     user_id: int,
     start_date: date = Query(..., description="Start date in YYYY-MM-DD format"),
     end_date: date = Query(..., description="End date in YYYY-MM-DD format"),
@@ -196,8 +196,8 @@ def get_user_busy_slots(
     
     # Проверяем права доступа
     if user_id != current_user.id:
-        from app.dependencies.auth import check_manager_role
-        check_manager_role(current_user)
+        from app.dependencies.auth import get_current_manager
+        await get_current_manager(current_user)
     
     busy_slots = MeetingService.get_user_busy_slots(db, user_id, start_date, end_date)
     return busy_slots

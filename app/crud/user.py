@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -24,41 +25,62 @@ def authenticate_user(db: Session, email: str, password: str) -> Optional[User]:
 
 def create_user(db: Session, user_create: UserCreate) -> User:
     """Создать нового пользователя"""
-    hashed_password = get_password_hash(user_create.password)
-    db_user = User(
-        email=user_create.email,
-        hashed_password=hashed_password,
-        full_name=user_create.full_name,
-        role=user_create.role if user_create.role else "user"
-    )
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
+    try:
+        hashed_password = get_password_hash(user_create.password)
+        db_user = User(
+            email=user_create.email,
+            hashed_password=hashed_password,
+            full_name=user_create.full_name,
+            role=user_create.role if user_create.role else "user"
+        )
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def update_user(db: Session, user_id: int, user_update: UserUpdate) -> Optional[User]:
     """Обновить данные пользователя"""
-    user = get_user_by_id(db, user_id)
-    if not user:
-        return None
-    
-    update_data = user_update.model_dump(exclude_unset=True)
-    if "password" in update_data:
-        update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
+    try:
+        user = get_user_by_id(db, user_id)
+        if not user:
+            return None
         
-    for field, value in update_data.items():
-        setattr(user, field, value)
-    
-    db.commit()
-    db.refresh(user)
-    return user
+        update_data = user_update.model_dump(exclude_unset=True)
+        if "password" in update_data:
+            update_data["hashed_password"] = get_password_hash(update_data.pop("password"))
+            
+        for field, value in update_data.items():
+            setattr(user, field, value)
+        
+        db.commit()
+        db.refresh(user)
+        return user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def delete_user(db: Session, user_id: int) -> bool:
     """Удалить пользователя"""
-    user = get_user_by_id(db, user_id)
-    if not user:
-        return False
-    
-    db.delete(user)
-    db.commit()
-    return True
+    try:
+        user = get_user_by_id(db, user_id)
+        if not user:
+            return False
+        
+        db.delete(user)
+        db.commit()
+        return True
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )

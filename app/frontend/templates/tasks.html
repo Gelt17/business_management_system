@@ -1,0 +1,57 @@
+<!-- ФАЙЛ: .\app\frontend\templates\tasks_simple.html -->
+<!-- ================================================================================ -->
+
+{% extends "base.html" %}
+
+{% block title %}Мои задачи{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Мои задачи</h1>
+    
+    {% if tasks %}
+        <p>Найдено {{ tasks|length }} задач</p>
+        
+        <div class="list-group">
+            {% for task in tasks %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ task.title }}</h5>
+                    <small>
+                        <span class="badge 
+                            {% if task.status == 'OPEN' %}bg-secondary
+                            {% elif task.status == 'IN_PROGRESS' %}bg-warning
+                            {% elif task.status == 'COMPLETED' %}bg-success
+                            {% elif task.status == 'CANCELLED' %}bg-danger
+                            {% endif %}">
+                            {{ task.status }}
+                        </span>
+                    </small>
+                </div>
+                {% if task.description %}
+                    <p class="mb-1">{{ task.description }}</p>
+                {% endif %}
+                <small>
+                    Дедлайн: 
+                    {% if task.deadline %}
+                        {{ task.deadline.strftime('%d.%m.%Y %H:%M') }}
+                    {% else %}
+                        Не указан
+                    {% endif %}
+                    | Команда: 
+                    {% if task.team %}
+                        {{ task.team.name }}
+                    {% else %}
+                        Не указана
+                    {% endif %}
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            У вас пока нет задач.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

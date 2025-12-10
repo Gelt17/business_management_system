@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from typing import Optional
 from sqlalchemy import and_
@@ -9,20 +10,26 @@ from app.crud.team import is_team_manager_or_admin
 
 def create_task(db: Session, task_create: TaskCreate, creator_id: int) -> Task:
     """Создать новую задачу"""
-    
-    db_task = Task(
-        title=task_create.title,
-        description=task_create.description,
-        status=task_create.status,
-        deadline=task_create.deadline,
-        creator_id=creator_id,
-        assignee_id=task_create.assignee_id,
-        team_id=task_create.team_id
-    )
-    db.add(db_task)
-    db.commit()
-    db.refresh(db_task)
-    return db_task
+    try:
+        db_task = Task(
+            title=task_create.title,
+            description=task_create.description,
+            status=task_create.status,
+            deadline=task_create.deadline,
+            creator_id=creator_id,
+            assignee_id=task_create.assignee_id,
+            team_id=task_create.team_id
+        )
+        db.add(db_task)
+        db.commit()
+        db.refresh(db_task)
+        return db_task
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def get_task(db: Session, task_id: int) -> Optional[Task]:
     """Получить задачу по ID"""
@@ -47,22 +54,32 @@ def get_tasks_by_creator(db: Session, creator_id: int, skip: int = 0, limit: int
 def get_user_tasks(db: Session, user_id: int, skip: int = 0, limit: int = 100) -> list[Task]:
     """Получить все задачи пользователя (где он участник команды)"""
     
-    return db.query(Task).join(Team).join(UserTeam).filter(UserTeam.user_id == user_id, Task.team_id == Team.id, UserTeam.team_id == Team.id).offset(skip).limit(limit).all()
+    # Сначала получаем ID команд, в которых состоит пользователь
+    team_ids = db.query(UserTeam.team_id).filter(UserTeam.user_id == user_id).subquery()
+    
+    # Затем получаем задачи из этих команд
+    return db.query(Task).filter(Task.team_id.in_(team_ids)).offset(skip).limit(limit).all()
 
 def update_task(db: Session, task_id: int, task_update: TaskUpdate) -> Optional[Task]:
     """Обновить задачу"""
-    
-    task = get_task(db, task_id)
-    if not task:
-        return None
-    
-    update_data = task_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(task, field, value)
-    
-    db.commit()
-    db.refresh(task)
-    return task
+    try:
+        task = get_task(db, task_id)
+        if not task:
+            return None
+        
+        update_data = task_update.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(task, field, value)
+        
+        db.commit()
+        db.refresh(task)
+        return task
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def delete_task(db: Session, task_id: int) -> bool:
     """Удалить задачу"""
@@ -76,27 +93,39 @@ def delete_task(db: Session, task_id: int) -> bool:
 
 def change_task_status(db: Session, task_id: int, status: TaskStatus) -> Optional[Task]:
     """Изменить статус задачи"""
-    
-    task = get_task(db, task_id)
-    if not task:
-        return None
-        
-    task.status = status
-    db.commit()
-    db.refresh(task)
-    return task
+    try:
+        task = get_task(db, task_id)
+        if not task:
+            return None
+            
+        task.status = status
+        db.commit()
+        db.refresh(task)
+        return task
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def reassign_task(db: Session, task_id: int, new_assignee_id: int) -> Optional[Task]:
     """Переназначить задачу другому пользователю"""
-    
-    task = get_task(db, task_id)
-    if not task:
-        return None
-    
-    task.assignee_id = new_assignee_id
-    db.commit()
-    db.refresh(task)
-    return task
+    try:
+        task = get_task(db, task_id)
+        if not task:
+            return None
+        
+        task.assignee_id = new_assignee_id
+        db.commit()
+        db.refresh(task)
+        return task
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def get_tasks_with_filters(
     db: Session,

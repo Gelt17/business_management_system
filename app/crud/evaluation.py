@@ -1,3 +1,4 @@
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 from typing import Optional
 from sqlalchemy import and_
@@ -7,18 +8,24 @@ from app.schemas.evaluation import EvaluationCreate, EvaluationUpdate
 
 def create_evaluation(db: Session, evaluation_create: EvaluationCreate, evaluator_id: int) -> Evaluation:
     """Создать новую оценку"""
-    
-    db_evaluation = Evaluation(
-        score=evaluation_create.score,
-        comment=evaluation_create.comment,
-        task_id=evaluation_create.task_id,
-        evaluator_id=evaluator_id
-    )
-    
-    db.add(db_evaluation)
-    db.commit()
-    db.refresh(db_evaluation)
-    return db_evaluation
+    try:
+        db_evaluation = Evaluation(
+            score=evaluation_create.score,
+            comment=evaluation_create.comment,
+            task_id=evaluation_create.task_id,
+            evaluator_id=evaluator_id
+        )
+        
+        db.add(db_evaluation)
+        db.commit()
+        db.refresh(db_evaluation)
+        return db_evaluation
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def get_evaluation(db: Session, evaluation_id: int) -> Optional[Evaluation]:
     """Получить оценку по ID"""
@@ -41,27 +48,42 @@ def get_user_evaluations(db: Session, user_id: int, skip: int = 0, limit: int = 
 
 def update_evaluation(db: Session, evaluation_id: int, evaluation_update: EvaluationUpdate) -> Optional[Evaluation]:
     """Обновить оценку"""
-    evaluation = get_evaluation(db, evaluation_id)
-    if not evaluation:
-        return None
     
-    update_data = evaluation_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(evaluation, field, value)
-    
-    db.commit()
-    db.refresh(evaluation)
-    return evaluation
+    try:
+        evaluation = get_evaluation(db, evaluation_id)
+        if not evaluation:
+            return None
+        
+        update_data = evaluation_update.model_dump(exclude_unset=True)
+        for field, value in update_data.items():
+            setattr(evaluation, field, value)
+        
+        db.commit()
+        db.refresh(evaluation)
+        return evaluation
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def delete_evaluation(db: Session, evaluation_id: int) -> bool:
     """Удалить оценку"""
-    evaluation = get_evaluation(db, evaluation_id)
-    if not evaluation:
-        return False
-    
-    db.delete(evaluation)
-    db.commit()
-    return True
+    try:
+        evaluation = get_evaluation(db, evaluation_id)
+        if not evaluation:
+            return False
+        
+        db.delete(evaluation)
+        db.commit()
+        return True
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed: {str(e)}"
+        )
 
 def get_task_evaluation_stats(db: Session, task_id: int) -> dict:
     """Получить статистику оценок для задачи"""

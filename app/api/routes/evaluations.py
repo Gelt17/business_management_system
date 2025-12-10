@@ -10,7 +10,7 @@ from app.database import get_db
 from app.models import User
 from app.schemas.evaluation import EvaluationCreate, EvaluationResponse, EvaluationUpdate, EvaluationWithDetailsResponse
 from app.services.evaluation_service import EvaluationService
-from app.dependencies.auth import check_manager_role
+from app.dependencies.auth import get_current_manager
 
 router = APIRouter(prefix="/evaluations", tags=["evaluations"])
 
@@ -140,7 +140,7 @@ def get_evaluation_statistics_for_task(
     return get_task_evaluation_stats(db, task_id)
 
 @router.get("/user/{user_id}/statistics")
-def get_evaluation_statistics_for_user(
+async def get_evaluation_statistics_for_user(
     user_id: int,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db)
@@ -150,11 +150,11 @@ def get_evaluation_statistics_for_user(
     from app.dependencies.auth import get_current_manager
     
     if user_id != current_user.id:
-        check_manager_role(current_user)
+        await get_current_manager(current_user)
     return get_user_evaluation_stats(db, user_id)
 
 @router.get("/user/{user_id}/performance")
-def get_user_performance_metrics(
+async def get_user_performance_metrics(
     user_id: int,
     days: Optional[int] = Query(None, ge=1, le=365),
     current_user: User = Depends(get_current_active_user),
@@ -163,5 +163,5 @@ def get_user_performance_metrics(
     """Получить метрики производительности пользователя"""
     
     if user_id != current_user.id:
-        check_manager_role(current_user)
+        await get_current_manager(current_user)
     return EvaluationService.get_user_perfomance_metrics(db, user_id, days)
